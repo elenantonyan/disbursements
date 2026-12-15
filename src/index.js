@@ -57,8 +57,12 @@ const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER B
       <td>${r.disb_date}</td>
       <td>${r.account_name}</td>
       <td>$${r.amount}</td>
-      <!-- (7) the delete button goes here -->
-    </tr>
+<td>
+        <form method="post" action="/delete">
+          <input type="hidden" name="disb_id" value="${r.disb_id}" />
+          <button>delete</button>
+        </form>
+      </td>    </tr>
   `).join('')  // (8) the summary query goes here
   // (9) the total query goes here
   return c.html(layout(`
