@@ -63,8 +63,15 @@ const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER B
           <button>delete</button>
         </form>
       </td>    </tr>
-  `).join('')  // (8) the summary query goes here
-  // (9) the total query goes here
+  `).join('')  
+const summary = await sql`SELECT a.account_id, a.account_name,
+                            COALESCE(SUM(d.amount), 0)::numeric(12,2) AS total
+                            FROM accounts a LEFT JOIN disbursements d ON d.account_id = a.account_id
+                            GROUP BY a.account_id, a.account_name
+                            ORDER BY a.account_id`
+  const sumrows = summary.map(s => `
+    <tr><td>${s.account_id}</td><td>${s.account_name}</td><td>$${s.total}</td></tr>
+  `).join('')  // (9) the total query goes here
   return c.html(layout(`
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
@@ -82,8 +89,11 @@ const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER B
       <tr><th>check no.</th><th>date</th><th>account</th><th>amount</th><th></th></tr>
       ${trs}
     </table>    
-    <!-- (8) the summary table goes here -->
-    <!-- (9) the Total disbursements line goes here -->
+<h2>Summary by account</h2>
+    <table>
+      <tr><th>account no.</th><th>account</th><th>total</th></tr>
+      ${sumrows}
+    </table>    <!-- (9) the Total disbursements line goes here -->
   `))
 })
  
